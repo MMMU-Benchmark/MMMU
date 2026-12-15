@@ -87,8 +87,9 @@ def normalize_str(string):
     if is_number:
         string = string.replace(',', '')
         string = float(string)
-        # leave 2 decimal
-        string = round(string, 2)
+        # leave 2 decimal, but do not round small non-zero numbers to 0
+        rounded = round(string, 2)
+        string = float(f'{string:.2g}') if rounded == 0 and string != 0 else rounded
         return [string]
     else: # it's likely to be a string
         # lower it 
@@ -188,6 +189,14 @@ def eval_multi_choice(gold_i, pred_i):
             correct = True
     return correct
 
+def match_str(ans, pred):
+    """
+    Check if the string answer appears in the string pred as a whole token (simple plurals are allowed).
+    """
+    ans = ans.strip()
+    plural = r'(?:e?s)?' if re.search(r'[a-z]{3,}$', ans) else ''
+    return re.search(r'(?<!\w)' + re.escape(ans) + plural + r'(?!\w)', pred) is not None
+
 def eval_open(gold_i, pred_i):
     """
     Evaluate an open question instance
@@ -204,7 +213,7 @@ def eval_open(gold_i, pred_i):
         if isinstance(pred, str): # if it's a string, then find if ans in the pred_i
             for norm_ans in norm_answers:
                 # only see if the string answer in the string pred
-                if isinstance(norm_ans, str) and norm_ans in pred:
+                if isinstance(norm_ans, str) and match_str(norm_ans, pred):
                     if not correct:
                         correct = True
                     break
