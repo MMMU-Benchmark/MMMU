@@ -493,7 +493,7 @@
     },
     "validation_Art_Theory_4": {
         "question_type": "multiple-choice",
-        "ground_truth": "B"
+        "ground_truth": "C"
     },
     "validation_Art_Theory_5": {
         "question_type": "multiple-choice",
@@ -1260,7 +1260,7 @@
     },
     "validation_Design_15": {
         "question_type": "multiple-choice",
-        "ground_truth": "A"
+        "ground_truth": "B"
     },
     "validation_Design_16": {
         "question_type": "multiple-choice",
