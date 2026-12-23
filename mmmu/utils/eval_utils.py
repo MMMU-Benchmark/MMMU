@@ -99,26 +99,15 @@ def normalize_str(string):
         return [string]
 
 def extract_numbers(string):
-    """
-    Exact all forms of numbers from a string with regex.
-    """
-    # Pattern for numbers with commas
-    pattern_commas = r'-?\b\d{1,3}(?:,\d{3})+\b'
-    # Pattern for scientific notation
-    pattern_scientific = r'-?\d+(?:\.\d+)?[eE][+-]?\d+'
-    # Pattern for simple numbers without commas
-    pattern_simple = r'-?(?:\d+\.\d+|\.\d+|\d+\b)(?![eE][+-]?\d+)(?![,\d])'
-
-    # Extract numbers with commas
-    numbers_with_commas = re.findall(pattern_commas, string)
-    # Extract numbers in scientific notation
-    numbers_scientific = re.findall(pattern_scientific, string)
-    # Extract simple numbers without commas
-    numbers_simple = re.findall(pattern_simple, string)
-
-    # Combine all extracted numbers
-    all_numbers = numbers_with_commas + numbers_scientific + numbers_simple
-    return all_numbers
+    """Extract numeric answers in one pass so parts of a number cannot match again."""
+    grouped = r'\b\d{1,3}(?:,\d{3})+'
+    mantissa = rf'(?:{grouped}|\d+)(?:\.\d+)?|\.\d+'
+    pattern = (
+        rf'-?(?:(?:{mantissa})[eE][+-]?\d+|'
+        rf'{grouped}\b(?:\.\d+)?|'
+        r'(?:\d+\.\d+|\.\d+|\d+\b)(?![,\d]))'
+    )
+    return re.findall(pattern, string)
 
 def parse_open_response(response):
     """
