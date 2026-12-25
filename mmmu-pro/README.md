@@ -36,6 +36,15 @@ python infer/infer_gpt.py gpt-4o cot vision
 
 This example runs the `gpt-4o` model in chain-of-thought (`cot`) mode using the `vision` setting of augmented MMMU. The inference results will be saved to the `./output` directory.
 
+The Transformers runner uses named arguments and saves results in a dataset subdirectory. From `mmmu-pro/`, run:
+
+```bash
+python infer/infer_transformers.py --dataset_variant "standard (4 options)" --mode direct
+python evaluate.py --input-dir ./output/MMMU_Pro
+```
+
+Use `"standard (10 options)"` or `vision` for the other variants. Check for empty responses before reporting scores. Preprocessing failures and exhausted retries both leave an empty response, which the evaluator scores using its random fallback.
+
 ### 2. Evaluation Script: `evaluate.py`
 
 This script evaluates the results generated from the inference step. To run the evaluation, use the following command:
@@ -48,7 +57,7 @@ python evaluate.py
 Once executed, the script will:
 - Load the inference results from the `./output` directory.
 - Generate and display the evaluation report in the console.
-- Save the evaluation report to the `./output` directory.
+- Write predictions and correctness flags back to each matching JSONL file in place. Use `--input-dir` to select a directory other than `./output`.
 
 ## Additional Information
 
