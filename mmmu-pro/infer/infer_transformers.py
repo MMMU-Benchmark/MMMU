@@ -50,7 +50,7 @@ def vision_mmmu_doc_to_visual(doc):
 
 
 def process_prompt(data, dataset_variant):
-    if "standard (10 options)" in dataset_variant:
+    if dataset_variant in ("standard (4 options)", "standard (10 options)"):
         prompt, image_order = mmmu_doc_to_text(data)
         images = origin_mmmu_doc_to_visual(data, image_order)
     elif "vision" in dataset_variant:
@@ -74,6 +74,11 @@ def run_inference_on_dataset(dataset, model, processor):
 
         conversation = [utterance]
 
+        # Keep a scoreable row even if preprocessing fails, as for exhausted retries.
+        result_sample = {k: v for k, v in data.items() if not k.startswith("image")}
+        result_sample["response"] = ""
+        results.append(result_sample)
+
         # Preprocess inputs
         try:
             inputs = processor.apply_chat_template(
@@ -86,7 +91,6 @@ def run_inference_on_dataset(dataset, model, processor):
             inputs = inputs.to(model.device).to(torch.float16)
         except Exception as e:
             print(f"Error preprocessing inputs: {str(e)}")
-            results.append("")
             continue
 
         # Generate output
@@ -116,10 +120,7 @@ def run_inference_on_dataset(dataset, model, processor):
         if not generated_text:
             print(f"Failed to get a non-empty output after {MAX_RETRY} retries for {dataset.info.dataset_name}.")
 
-        # Add model response to data + remove images
-        result_sample = {"response": generated_text, **data}
-        result_sample = {k: v for k, v in result_sample.items() if not k.startswith("image")}
-        results.append(result_sample)
+        result_sample["response"] = generated_text
 
     return results
 
@@ -155,7 +156,7 @@ if __name__ == "__main__":
     print(f"Model loaded. Device: {model.device}")
 
     # Load prompt configuration
-    with open("mmmu-pro/prompts.yaml", "r") as file:
+    with open(os.path.join(os.path.dirname(__file__), "..", "prompts.yaml"), "r") as file:
         prompt_config = yaml.safe_load(file)[args.mode]
     print(f"Prompt configuration loaded:\n{prompt_config}")
 

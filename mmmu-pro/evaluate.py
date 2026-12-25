@@ -6,9 +6,8 @@ import numpy as np
 import os
 import json
 import random
-import sys
+import argparse
 import pandas as pd
-import sys
 
 random.seed(42)
 
@@ -458,7 +457,7 @@ NUM = 1730
 def check_files(input_dir):
     pattern = re.compile(r"(?P<model_name>.+)_(?P<setting>standard[^_]*|vision)_(?P<method>cot|direct)\.jsonl")
     for file_name in os.listdir(input_dir):
-        match = pattern.match(file_name)
+        match = pattern.fullmatch(file_name)
         if not match and file_name.endswith(".jsonl"):
             print(f"Skipped: {file_name} does not match [MODEL]_[SETTING]_[MODE].jsonl")
         if match:
@@ -474,6 +473,10 @@ def check_files(input_dir):
             if len(results) != NUM:
                 print(f"Error: {file_path} has {len(results)} results, expected {NUM}")
                 continue
+
+            empty = sum(row["response"] == "" for row in results)
+            if empty:
+                print(f"Warning: {file_name} has {empty} empty responses scored by random fallback.")
 
             processed_results = []
             true_nums = 0
@@ -499,5 +502,6 @@ def check_files(input_dir):
                     outfile.write(json.dumps(item) + '\n')
 
 if __name__ == "__main__":
-    input_directory = "./output"  # Replace with your input directory
-    check_files(input_directory)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input-dir", default="./output", help="Directory of result JSONL files to score in place")
+    check_files(parser.parse_args().input_dir)
